@@ -1,0 +1,61 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id               String     @id @default(uuid())
+  email            String     @unique
+  name             String
+  avatar           String?
+  slackWebhookUrl  String?
+  slackChannel     String?
+  slackAccessToken String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  emailJobs        EmailJob[]
+}
+
+model EmailJob {
+  id                 String    @id @default(uuid())
+  userId             String
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bullJobId          String?
+  recipientEmail     String
+  senderEmail        String
+  subject            String
+  body               String
+  scheduledAt        DateTime
+  sentAt             DateTime?
+  status             String    @default("SCHEDULED") // SCHEDULED, QUEUED, PROCESSING, SENT, FAILED, RATE_LIMITED, CANCELLED
+  delaySeconds       Int       @default(2)
+  hourlyLimit        Int       @default(200)
+  retryCount         Int       @default(0)
+  etherealPreviewUrl String?
+  etherealMessageId  String?
+  errorMessage       String?
+  idempotencyKey     String    @unique
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([status])
+  @@index([scheduledAt])
+  @@index([senderEmail])
+}
+
+model SenderRateLimit {
+  id                 String    @id @default(uuid())
+  senderEmail        String
+  hourWindow         String    // e.g. "2026-11-06-22"
+  count              Int       @default(0)
+  limit              Int       @default(200)
+  lastSlackAlertSent DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([senderEmail, hourWindow])
+}

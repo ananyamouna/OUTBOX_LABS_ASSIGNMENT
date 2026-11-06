@@ -1,0 +1,15 @@
+{
+  "name": "reachinbox-scheduler-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade Full-stack Email Job Scheduler (ReachInbox / Outbox Labs)",
+  "scripts": {
+    "redis": "cd backend && bin\\redis\\redis-server.exe",
+    "backend": "cd backend && npm run dev",
+    "frontend": "cd frontend && npm run dev",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd backend && npm run build",
+    "build": "npm run build:frontend && npm run build:backend",
+    "test:scheduler": "cd backend && npx tsx src/test-scheduler.ts"
+  }
+}
